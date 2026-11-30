@@ -14,10 +14,33 @@ jobs:
           gradle-version: '7.2'
           cache-disabled: true
       - run: |
-          find src -name "*.java" -exec sed -i 's/import com.android.internal.R;//g' {} +
-          find src -name "*.java" -exec sed -i 's/com.android.internal.R/android.R/g' {} +
-          find src -name "*.java" -exec sed -i 's/Settings.System.NEXT_ALARM_FORMATTED/"next_alarm_formatted"/g' {} +
-          find src -name "*.java" -exec sed -i 's/Settings.System.SHOW_STATUS_BAR_ICON/"show_status_bar_icon"/g' {} +
+          python3 -c '
+          import glob, re
+
+          for path in glob.glob("src/**/*.java", recursive=True):
+              with open(path, "r") as f:
+                  code = f.read()
+
+              code = code.replace("import com.android.internal.R;", "")
+              code = code.replace("com.android.internal.R", "android.R")
+              code = code.replace("Settings.System.NEXT_ALARM_FORMATTED", "\"next_alarm_formatted\"")
+              code = code.replace("Intent.ACTION_ALARM_CHANGED", "\"android.intent.action.ALARM_CHANGED\"")
+              code = code.replace("new Vibrator()", "(Vibrator) getSystemService(VIBRATOR_SERVICE)")
+              code = re.sub(r"mContext\b", "getContext()", code)
+              code = re.sub(
+                  r"setDataSourceFromResource\([^;]+android\.R\.raw\.fallbackring\);",
+                  "mp.setDataSource(this, android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI);",
+                  code,
+              )
+              code = re.sub(
+                  r"(\w+)\.setLatestEventInfo\(([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\);",
+                  r"\1 = new Notification.Builder(\2).setSmallIcon(\1.icon).setWhen(\1.when).setContentTitle(\3).setContentText(\4).setContentIntent(\5).getNotification();",
+                  code,
+              )
+
+              with open(path, "w") as f:
+                  f.write(code)
+          '
       - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
       - run: gradle assembleDebug --console=plain
       - uses: actions/upload-artifact@v4
