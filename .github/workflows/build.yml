@@ -17,6 +17,7 @@ jobs:
           find src -name "*.java" -exec sed -i 's/import com.android.internal.R;//g' {} +
           find src -name "*.java" -exec sed -i 's/com.android.internal.R/android.R/g' {} +
           find src -name "*.java" -exec sed -i 's/Settings.System.NEXT_ALARM_FORMATTED/"next_alarm_formatted"/g' {} +
+          find src -name "*.java" -exec sed -i 's/Settings.System.SHOW_STATUS_BAR_ICON/"show_status_bar_icon"/g' {} +
       - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
       - run: gradle assembleDebug --console=plain
       - uses: actions/upload-artifact@v4
