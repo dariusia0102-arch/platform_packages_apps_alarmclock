@@ -29,13 +29,14 @@ jobs:
               code = re.sub(r"mContext\b", "getContext()", code)
               code = re.sub(
                   r"setDataSourceFromResource\([^;]+android\.R\.raw\.fallbackring\);",
-                  "mp.setDataSource(this, android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI);",
+                  "mMediaPlayer.setDataSource(this, android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI);",
                   code,
               )
               code = re.sub(
-                  r"(\w+)\.setLatestEventInfo\(([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\);",
+                  r"(\w+)\.setLatestEventInfo\(([^,]+),\s*([^,]+),\s*(.+?),\s*([^,]+?)\);",
                   r"\1 = new Notification.Builder(\2).setSmallIcon(\1.icon).setWhen(\1.when).setContentTitle(\3).setContentText(\4).setContentIntent(\5).getNotification();",
                   code,
+                  flags=re.DOTALL,
               )
 
               with open(path, "w") as f:
